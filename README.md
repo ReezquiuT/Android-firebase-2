@@ -5,6 +5,7 @@ App Android en Kotlin y Jetpack Compose para aprender a integrar los servicios d
 ## Avance
 
 - [x] Parte 1: Introducción y configuración
+- [x] Parte 2: Analytics (navegación Login/Inicio, vistas de pantalla y clics)
 
 ## Configuración
 
