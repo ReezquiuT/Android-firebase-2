@@ -1,0 +1,13 @@
+# Android Firebase
+
+App Android en Kotlin y Jetpack Compose para aprender a integrar los servicios de Firebase, siguiendo la serie "Firebase en Android" de DevExpert.
+
+## Avance
+
+- [x] Parte 1: Introducción y configuración
+
+## Configuración
+
+1. Crea un proyecto en la [consola de Firebase](https://console.firebase.google.com/) y registra una app Android con el paquete `com.reezquiut.androidfirebase`.
+2. Descarga `google-services.json` y colócalo en `app/`.
+3. Abre el proyecto en Android Studio y ejecútalo.
