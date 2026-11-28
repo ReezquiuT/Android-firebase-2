@@ -8,3 +8,6 @@
 .externalNativeBuild
 .cxx
 .kotlin/
+
+# Configuración de Firebase (cada quien usa la de su propio proyecto)
+google-services.json
