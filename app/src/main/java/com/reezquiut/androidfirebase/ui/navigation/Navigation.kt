@@ -9,18 +9,25 @@ import androidx.navigation.compose.rememberNavController
 import com.reezquiut.androidfirebase.ui.screens.HomeScreen
 import com.reezquiut.androidfirebase.ui.screens.LoginScreen
 import com.reezquiut.androidfirebase.utils.AnalyticsManager
+import com.reezquiut.androidfirebase.utils.AuthManager
 
 @Composable
 fun Navigation(
     analytics: AnalyticsManager,
+    auth: AuthManager,
     navController: NavHostController = rememberNavController()
 ) {
-    NavHost(navController = navController, startDestination = Routes.Login.route) {
+    // Si ya hay una sesión abierta, la app empieza directo en Inicio
+    val startDestination =
+        if (auth.getCurrentUser() == null) Routes.Login.route else Routes.Home.route
+
+    NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.Login.route) {
             TrackScreen(Routes.Login.route, analytics)
             LoginScreen(
                 analytics = analytics,
-                onLoginClick = {
+                auth = auth,
+                onLoginSuccess = {
                     navController.navigate(Routes.Home.route) {
                         popUpTo(Routes.Login.route) { inclusive = true }
                     }
@@ -31,7 +38,8 @@ fun Navigation(
             TrackScreen(Routes.Home.route, analytics)
             HomeScreen(
                 analytics = analytics,
-                onLogoutClick = {
+                auth = auth,
+                onLogout = {
                     navController.navigate(Routes.Login.route) {
                         popUpTo(Routes.Home.route) { inclusive = true }
                     }

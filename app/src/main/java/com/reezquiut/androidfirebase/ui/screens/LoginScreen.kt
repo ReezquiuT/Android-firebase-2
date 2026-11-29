@@ -1,5 +1,6 @@
 package com.reezquiut.androidfirebase.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,8 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -16,19 +20,43 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.reezquiut.androidfirebase.utils.AnalyticsManager
+import com.reezquiut.androidfirebase.utils.AuthManager
+import com.reezquiut.androidfirebase.utils.AuthRes
+import kotlinx.coroutines.launch
 
 @Composable
-fun LoginScreen(analytics: AnalyticsManager, onLoginClick: () -> Unit) {
+fun LoginScreen(analytics: AnalyticsManager, auth: AuthManager, onLoginSuccess: () -> Unit) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    fun signInAsGuest() {
+        analytics.logButtonClicked("continuar_como_invitado")
+        isLoading = true
+        scope.launch {
+            when (val result = auth.signInAnonymously()) {
+                is AuthRes.Success -> onLoginSuccess()
+                is AuthRes.Error -> {
+                    analytics.logError("Inicio anónimo: ${result.errorMessage}")
+                    Toast.makeText(context, "No se pudo entrar como invitado", Toast.LENGTH_LONG).show()
+                }
+            }
+            isLoading = false
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -61,8 +89,9 @@ fun LoginScreen(analytics: AnalyticsManager, onLoginClick: () -> Unit) {
         Button(
             onClick = {
                 analytics.logButtonClicked("iniciar_sesion")
-                onLoginClick()
+                Toast.makeText(context, "Disponible próximamente", Toast.LENGTH_SHORT).show()
             },
+            enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
@@ -73,6 +102,33 @@ fun LoginScreen(analytics: AnalyticsManager, onLoginClick: () -> Unit) {
         TextButton(onClick = { analytics.logButtonClicked("olvide_contrasena") }) {
             Text("¿Olvidaste tu contraseña?")
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(text = "──────  o  ──────", color = Color.Gray)
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = { signInAsGuest() },
+            enabled = !isLoading,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF363636),
+                contentColor = Color.White
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = Color.White,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Continuar como invitado")
+            }
+        }
+
         Spacer(modifier = Modifier.height(8.dp))
         TextButton(onClick = { analytics.logButtonClicked("registrarse") }) {
             Text("¿No tienes una cuenta? Regístrate")

@@ -24,6 +24,13 @@ class AnalyticsManager(context: Context) {
         }
     }
 
+    fun logError(message: String) {
+        logEvent("app_error") {
+            // Analytics acepta valores de texto de hasta 100 caracteres
+            putString("error_message", message.take(100))
+        }
+    }
+
     private fun logEvent(name: String, params: Bundle.() -> Unit) {
         analytics.logEvent(name, Bundle().apply(params))
     }
