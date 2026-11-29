@@ -69,7 +69,11 @@ fun LoginScreen(analytics: AnalyticsManager, onLoginClick: () -> Unit) {
         ) {
             Text("Iniciar sesión")
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+        TextButton(onClick = { analytics.logButtonClicked("olvide_contrasena") }) {
+            Text("¿Olvidaste tu contraseña?")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
         TextButton(onClick = { analytics.logButtonClicked("registrarse") }) {
             Text("¿No tienes una cuenta? Regístrate")
         }
