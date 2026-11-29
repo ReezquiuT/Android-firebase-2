@@ -36,7 +36,13 @@ import com.reezquiut.androidfirebase.utils.AuthRes
 import kotlinx.coroutines.launch
 
 @Composable
-fun LoginScreen(analytics: AnalyticsManager, auth: AuthManager, onLoginSuccess: () -> Unit) {
+fun LoginScreen(
+    analytics: AnalyticsManager,
+    auth: AuthManager,
+    onLoginSuccess: () -> Unit,
+    onSignUpClick: () -> Unit,
+    onForgotPasswordClick: () -> Unit
+) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var isLoading by rememberSaveable { mutableStateOf(false) }
@@ -99,7 +105,10 @@ fun LoginScreen(analytics: AnalyticsManager, auth: AuthManager, onLoginSuccess: 
             Text("Iniciar sesión")
         }
         Spacer(modifier = Modifier.height(8.dp))
-        TextButton(onClick = { analytics.logButtonClicked("olvide_contrasena") }) {
+        TextButton(onClick = {
+            analytics.logButtonClicked("olvide_contrasena")
+            onForgotPasswordClick()
+        }) {
             Text("¿Olvidaste tu contraseña?")
         }
 
@@ -130,7 +139,10 @@ fun LoginScreen(analytics: AnalyticsManager, auth: AuthManager, onLoginSuccess: 
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        TextButton(onClick = { analytics.logButtonClicked("registrarse") }) {
+        TextButton(onClick = {
+            analytics.logButtonClicked("registrarse")
+            onSignUpClick()
+        }) {
             Text("¿No tienes una cuenta? Regístrate")
         }
     }

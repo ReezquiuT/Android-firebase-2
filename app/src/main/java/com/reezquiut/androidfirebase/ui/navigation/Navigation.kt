@@ -8,6 +8,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.reezquiut.androidfirebase.ui.screens.HomeScreen
 import com.reezquiut.androidfirebase.ui.screens.LoginScreen
+import com.reezquiut.androidfirebase.ui.screens.auth.ForgotPasswordScreen
+import com.reezquiut.androidfirebase.ui.screens.auth.SignUpScreen
 import com.reezquiut.androidfirebase.utils.AnalyticsManager
 import com.reezquiut.androidfirebase.utils.AuthManager
 
@@ -31,7 +33,23 @@ fun Navigation(
                     navController.navigate(Routes.Home.route) {
                         popUpTo(Routes.Login.route) { inclusive = true }
                     }
-                }
+                },
+                onSignUpClick = { navController.navigate(Routes.SignUp.route) },
+                onForgotPasswordClick = { navController.navigate(Routes.ForgotPassword.route) }
+            )
+        }
+        composable(Routes.SignUp.route) {
+            TrackScreen(Routes.SignUp.route, analytics)
+            SignUpScreen(
+                analytics = analytics,
+                onBackToLogin = { navController.popBackStack() }
+            )
+        }
+        composable(Routes.ForgotPassword.route) {
+            TrackScreen(Routes.ForgotPassword.route, analytics)
+            ForgotPasswordScreen(
+                analytics = analytics,
+                onBackToLogin = { navController.popBackStack() }
             )
         }
         composable(Routes.Home.route) {

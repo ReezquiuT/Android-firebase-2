@@ -6,9 +6,7 @@ App Android en Kotlin y Jetpack Compose para aprender a integrar los servicios d
 
 - [x] Parte 1: Introducción y configuración
 - [x] Parte 2: Analytics (navegación Login/Inicio, vistas de pantalla y clics)
-- [ ] Parte 3: Autenticación anónima
-  - [x] Entrar como invitado, mantener la sesión y cerrar sesión
-  - [ ] Barra inferior con Contactos y Notas, pantallas de Registro y Recuperar contraseña
+- [x] Parte 3: Autenticación anónima (entrar como invitado, cerrar sesión, barra inferior con Contactos y Notas, pantallas de Registro y Recuperar contraseña)
 
 ## Configuración
 
