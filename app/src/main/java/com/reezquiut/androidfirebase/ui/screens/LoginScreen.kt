@@ -64,6 +64,25 @@ fun LoginScreen(
         }
     }
 
+    fun signInWithEmail() {
+        analytics.logButtonClicked("iniciar_sesion")
+        if (email.isBlank() || password.isEmpty()) {
+            Toast.makeText(context, "Escribe tu correo y tu contraseña", Toast.LENGTH_SHORT).show()
+            return
+        }
+        isLoading = true
+        scope.launch {
+            when (val result = auth.signInWithEmailAndPassword(email.trim(), password)) {
+                is AuthRes.Success -> onLoginSuccess()
+                is AuthRes.Error -> {
+                    analytics.logError("Inicio con correo: ${result.errorMessage}")
+                    Toast.makeText(context, result.errorMessage, Toast.LENGTH_LONG).show()
+                }
+            }
+            isLoading = false
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -93,10 +112,7 @@ fun LoginScreen(
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(
-            onClick = {
-                analytics.logButtonClicked("iniciar_sesion")
-                Toast.makeText(context, "Disponible próximamente", Toast.LENGTH_SHORT).show()
-            },
+            onClick = { signInWithEmail() },
             enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()

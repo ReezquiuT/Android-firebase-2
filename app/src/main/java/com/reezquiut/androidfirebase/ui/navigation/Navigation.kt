@@ -42,6 +42,13 @@ fun Navigation(
             TrackScreen(Routes.SignUp.route, analytics)
             SignUpScreen(
                 analytics = analytics,
+                auth = auth,
+                // Al crear la cuenta, Firebase ya deja la sesión abierta
+                onSignUpSuccess = {
+                    navController.navigate(Routes.Home.route) {
+                        popUpTo(Routes.Login.route) { inclusive = true }
+                    }
+                },
                 onBackToLogin = { navController.popBackStack() }
             )
         }
@@ -49,6 +56,7 @@ fun Navigation(
             TrackScreen(Routes.ForgotPassword.route, analytics)
             ForgotPasswordScreen(
                 analytics = analytics,
+                auth = auth,
                 onBackToLogin = { navController.popBackStack() }
             )
         }
