@@ -1,6 +1,7 @@
 package com.reezquiut.androidfirebase.ui.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,11 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,9 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.reezquiut.androidfirebase.R
 import com.reezquiut.androidfirebase.utils.AnalyticsManager
 import com.reezquiut.androidfirebase.utils.AuthManager
 import com.reezquiut.androidfirebase.utils.AuthRes
@@ -46,6 +51,7 @@ fun LoginScreen(
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var isLoading by rememberSaveable { mutableStateOf(false) }
+    var isGoogleLoading by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -61,6 +67,23 @@ fun LoginScreen(
                 }
             }
             isLoading = false
+        }
+    }
+
+    fun signInWithGoogle() {
+        analytics.logButtonClicked("continuar_con_google")
+        isLoading = true
+        isGoogleLoading = true
+        scope.launch {
+            when (val result = auth.signInWithGoogle(context)) {
+                is AuthRes.Success -> onLoginSuccess()
+                is AuthRes.Error -> {
+                    analytics.logError("Inicio con Google: ${result.errorMessage}")
+                    Toast.makeText(context, result.errorMessage, Toast.LENGTH_LONG).show()
+                }
+            }
+            isLoading = false
+            isGoogleLoading = false
         }
     }
 
@@ -143,7 +166,7 @@ fun LoginScreen(
                 .fillMaxWidth()
                 .height(50.dp)
         ) {
-            if (isLoading) {
+            if (isLoading && !isGoogleLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(22.dp),
                     color = Color.White,
@@ -151,6 +174,35 @@ fun LoginScreen(
                 )
             } else {
                 Text("Continuar como invitado")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = { signInWithGoogle() },
+            enabled = !isLoading,
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = Color.White,
+                contentColor = Color.Black
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+        ) {
+            if (isGoogleLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = Color.Black,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Image(
+                    painter = painterResource(R.drawable.ic_google),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text("Continuar con Google")
             }
         }
 

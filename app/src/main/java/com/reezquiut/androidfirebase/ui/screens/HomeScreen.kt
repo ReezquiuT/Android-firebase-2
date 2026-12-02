@@ -22,8 +22,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,11 +54,14 @@ fun HomeScreen(analytics: AnalyticsManager, auth: AuthManager, onLogout: () -> U
     val user = auth.getCurrentUser()
     val tabsNavController = rememberNavController()
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     val userLabel = when {
         user == null -> "Sin sesión"
         user.isAnonymous -> "Invitado"
-        else -> user.email ?: "Usuario"
+        // Con Google se muestra el nombre de la cuenta; con correo, el correo
+        else -> user.displayName?.takeIf { it.isNotBlank() } ?: user.email ?: "Usuario"
     }
 
     Scaffold(
@@ -100,8 +106,10 @@ fun HomeScreen(analytics: AnalyticsManager, auth: AuthManager, onLogout: () -> U
             onConfirm = {
                 showLogoutDialog = false
                 analytics.logButtonClicked("cerrar_sesion")
-                auth.signOut()
-                onLogout()
+                scope.launch {
+                    auth.signOut(context)
+                    onLogout()
+                }
             },
             onDismiss = { showLogoutDialog = false }
         )
